@@ -1,0 +1,434 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  userId    Int      @id @default(autoincrement())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  numeroTel String   @unique
+  status    Boolean  @default(true)
+  sexe      Sexe
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  roleId             Int
+  role               Role @relation(fields: [roleId], references: [roleId])
+  failedLoginAttemps Int  @default(0)
+
+  loginSessions LoginSession[]
+}
+
+enum Sexe {
+  HOMME
+  FEMME
+}
+
+model LoginSession {
+  id           String   @id @default(uuid())
+  userId       Int
+  user         User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  otp          String // Store hashed OTP here
+  refreshToken String?
+  otpExpiresAt DateTime
+  isActive     Boolean  @default(false)
+  verified     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  ipAddress    String? // optional
+  browser      String? // optional
+
+  @@index([userId])
+}
+
+model Employee {
+  patientNumberId   Int      @id @default(autoincrement())
+  matricule         String
+  employeefirstname String
+  employeename      String
+  birthday          DateTime
+  birthplace        String
+  email             String   @unique
+  home              String
+  telNumber         String   @unique
+  sexe              Sexe
+  bloodtype         String?
+  poste             String
+  department        String
+  pregnancyStatus   Boolean  @default(false)
+  status            Boolean  @default(true)
+  insuranceNumber   String?
+  type              TYPE     @default(TITULAIRE)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  MedicalFile  MedicalFile[]
+  Consultation Consultation[]
+}
+
+enum TYPE {
+  TITULAIRE
+  CANDIDAT_EMBAUCHE
+}
+
+model MedicalFile {
+  medicalFileId   Int      @id @default(autoincrement())
+  patientNumberId Int      @unique
+  commentaires    String?  @db.Text
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  lastVisitDateAt DateTime
+  employee        Employee @relation(fields: [patientNumberId], references: [patientNumberId], onDelete: Cascade)
+
+  MedicalHistory     MedicalHistory[]
+  AnnualMedicalVisit AnnualMedicalVisit[]
+}
+
+model MedicalHistory {
+  medicalHistoryId Int       @id @default(autoincrement())
+  type             String
+  name             String
+  description      String?   @db.Text
+  dateAntecedents  DateTime?
+  treatments       String?   @db.Text
+  medicalFileId    Int
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  medicalFile MedicalFile @relation(fields: [medicalFileId], references: [medicalFileId])
+}
+model Consultation {
+  consultationId   Int      @id @default(autoincrement())
+  isSigned         Boolean  @default(false)
+  patientNumberId  Int
+  consultationDate DateTime @default(now())
+  reference        String
+  opinion          String?   @db.Text
+  clinicalIntelligence          String?   @db.Text
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  employee         Employee @relation(fields: [patientNumberId], references: [patientNumberId])
+
+  ClinicalExamination ClinicalExamination[]
+
+  Orientation Orientation[]
+
+  Prescription Prescription[]
+
+  Document Document[]
+
+  Diagnostic Diagnostic[]
+
+  MedicalCertificate MedicalCertificate[]
+
+  MedicalImaging MedicalImaging[]
+
+  Constant Constant[]
+
+  BiologicalAssessment BiologicalAssessment[]
+}
+
+model Constant {
+  constantId                Int                     @id @default(autoincrement())
+  constantTypeId            String              
+  value                     String
+  date                      DateTime
+  consultationId            Int
+
+  consultation   Consultation @relation(fields: [consultationId], references: [consultationId], onDelete: Cascade)
+  constantType     ConstantType   @relation(fields: [constantTypeId], references: [constantTypeId])
+}
+
+model ConstantType {
+  constantTypeId            String                   @id @default(uuid())
+  name                      String
+  type                      String
+  unit                      String
+  minValue                  Float?
+  maxValue                  Float?
+  isDefault                 Boolean               @default(false)
+  isActive                  Boolean               @default(true)
+
+  constants        Constant[]
+}
+
+
+
+model Disease {
+  diseaseId     Int           @id @default(autoincrement())
+  codeCim11     String        @unique // Code CIM-11 officiel
+  category      String?
+  name          String
+  description   String?       @db.Text
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  diagnostics   Diagnostic[]
+  @@index([codeCim11])
+  @@index([category])
+}
+
+model Diagnostic {
+  diagnosticId   Int          @id @default(autoincrement())
+  diseaseId      Int          // Référence à la table Disease
+  status         String
+  type           String
+  observation    String?      @db.Text
+  diagnosticDate DateTime
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  consultationId Int
+  
+  disease        Disease      @relation(fields: [diseaseId], references: [diseaseId])
+  consultation   Consultation @relation(fields: [consultationId], references: [consultationId], onDelete: Cascade)
+  
+  @@index([diseaseId])
+}
+
+model MedicalCertificate {
+  certificateId  Int          @id @default(autoincrement())
+  certificateName     CERTIFICATENAME
+  medicalOpinion String?       @db.Text
+  startDate      DateTime?
+  endDate        DateTime?
+  duration       Int?
+  isSuitable     Boolean      @default(true)
+  notice         String?       @db.Text
+  created_by     String?
+  isSigned       Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  consultationId Int
+  consultation   Consultation @relation(fields: [consultationId], references: [consultationId], onDelete: Cascade)
+}
+
+enum CERTIFICATENAME {
+  CERTIFICAT_MEDICAL
+  VISITE_MEDICALE_APTITUDE
+}
+
+model AnnualMedicalVisit {
+  visitId         Int         @id @default(autoincrement())
+  year            Int
+  weight          String
+  hemoglobinLevel String
+  bloodSugar      String
+  creatinineLevel String
+  hemoglyquée     String
+  createdBy       String
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  medicalFileId   Int
+  medicalFile     MedicalFile @relation(fields: [medicalFileId], references: [medicalFileId])
+}
+
+model ClinicalExamination {
+  clinicalExaminationId Int      @id @default(autoincrement())
+  physicalExams         String   @db.Text
+  conclusions           String   @db.Text
+  examDate              DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  consultationId        Int
+
+  consultation Consultation @relation(fields: [consultationId], references: [consultationId], onDelete: Cascade)
+  answers               Answer[]
+}
+
+model MedicalImaging {
+  medicalImagingId     Int      @id @default(autoincrement())
+  type                 String
+  label                String
+  createdBy            String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  consultationId       Int
+
+  consultation Consultation @relation(fields: [consultationId], references: [consultationId], onDelete: Cascade)
+}
+
+model Orientation {
+  orientationId      Int      @id @default(autoincrement())
+  type               String
+  referenceStructure String
+  recipient          String
+  reason             String   @db.Text
+  orientationDate    DateTime
+  observation        String   @db.Text
+  isSigned           Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  consultationId     Int
+
+  consultation Consultation @relation(fields: [consultationId], references: [consultationId], onDelete: Cascade)
+}
+
+model Prescription {
+  prescriptionId   Int      @id @default(autoincrement())
+  prescriptionDate DateTime
+  renseignement    String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  consultationId   Int
+
+  consultation Consultation @relation(fields: [consultationId], references: [consultationId], onDelete: Cascade)
+
+  Drug Drug[]
+}
+
+model Drug {
+  drugId            Int    @id @default(autoincrement())
+  drugName          String
+  dosage            String
+  treatmentDuration Int
+  prescriptionId    Int
+  medicationId      Int?
+
+  prescription Prescription @relation(fields: [prescriptionId], references: [prescriptionId])
+}
+
+model Medication {
+  id        Int       @id @default(autoincrement())
+  code      String    @unique
+  name      String
+  type      String?
+}
+
+model BiologicalAssessment {
+  assessmentId         Int      @id @default(autoincrement())
+  test                 String[]
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  consultationId      Int
+  consultation        Consultation @relation(fields: [consultationId], references: [consultationId], onDelete: Cascade)
+}
+
+model Test {
+  idTest               Int       @id @default(autoincrement())
+  name                 String
+  isActive             Boolean   @default(false)
+}
+
+model Document {
+  documentId     Int    @id @default(autoincrement())
+  type           String
+  filePath       String
+  consultationId Int
+
+  consultation Consultation @relation(fields: [consultationId], references: [consultationId], onDelete: Cascade)
+}
+
+model Role {
+  roleId      Int      @id @default(autoincrement())
+  roleName    String   @unique
+  description String
+  status      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  User User[]
+
+  RoleAction RoleAction[]
+}
+
+model Action {
+  actionId   Int      @id @default(autoincrement())
+  actionName String   @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  RoleAction RoleAction[]
+
+  ModuleAction ModuleAction[]
+}
+
+model Module {
+  moduleId   Int      @id @default(autoincrement())
+  moduleName String   @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  ModuleAction ModuleAction[]
+}
+
+model RoleAction {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  roleId Int
+  role   Role @relation(fields: [roleId], references: [roleId])
+
+  actionId Int
+  action   Action @relation(fields: [actionId], references: [actionId])
+
+  @@unique([roleId, actionId], name: "roleId_actionId")
+}
+
+model ModuleAction {
+  id Int @id @default(autoincrement())
+
+  moduleId Int
+  module   Module @relation(fields: [moduleId], references: [moduleId])
+
+  actionId Int
+  action   Action @relation(fields: [actionId], references: [actionId])
+
+  @@unique([moduleId, actionId], name: "moduleId_actionId")
+}
+
+model Question {
+  questionId  Int      @id @default(autoincrement())
+  label       String
+  default     Boolean  @default(false)
+  type        String   // "text", "number", "boolean", "choice", "multi_choice"
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  answers     Answer[]
+}
+
+model Answer {
+  answerId              Int      @id @default(autoincrement())
+  response              String  // valeur libre si type text/number/boolean
+  questionId            Int
+  clinicalExaminationId Int
+  createdAt             DateTime @default(now())
+
+  question              Question @relation(fields: [questionId], references: [questionId], onDelete: Cascade)
+  clinicalExamination   ClinicalExamination @relation(fields: [clinicalExaminationId], references: [clinicalExaminationId], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         String      @id @default(uuid())
+  level      String
+  message    String
+  context    String?
+  userId     Int?
+  ipAddress  String?
+  duration   Int?
+  browser    String?
+  createdAt  DateTime @default(now())
+}
+model ArchiveAuditLog {
+  id         String      @id @default(uuid())
+  level      String
+  message    String
+  context    String?
+  userId     Int?
+  ipAddress  String?
+  duration   Int?
+  browser    String?
+  createdAt  DateTime @default(now())
+}
