@@ -39,13 +39,17 @@ La plateforme repose sur plusieurs composants complémentaires :
 ## Organisation du dépôt
 
 ```text
-dme-intelligent-ia/
-├── README.md
+Dossier-M-dical-lectronique-intelligent-ia/
+├── AI-model/
+    └── Classifications
+    └── mcp-server/
 ├── backend/
+    └── prisma
+    └── src
 ├── frontend/
-├── ai-model/
-│   └── notebook-classification.ipynb
-└── mcp-server/
+    └── public
+    └── src
+├── README.md
 ```
 
 ## Documentation
