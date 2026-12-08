@@ -1,0 +1,21 @@
+{
+  "name": "gestion-dossier-medical-mcp",
+  "version": "1.0.0",
+  "description": "Serveur MCP pour accéder aux dossiers médicaux complets",
+  "server": {
+    // "url": "http://localhost:3000", 
+    "commands": [
+      {
+        "name": "get_medical_file",
+        "description": "Retourne le dossier médical complet d’un patient",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "patientNumberId": { "type": "integer" }
+          },
+          "required": ["patientNumberId"]
+        }
+      }
+    ]
+  }
+}
