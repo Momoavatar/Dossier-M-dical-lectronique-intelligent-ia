@@ -41,8 +41,18 @@ La plateforme repose sur plusieurs composants complémentaires :
 ```text
 Dossier-M-dical-lectronique-intelligent-ia/
 ├── AI-model/
-    └── Classifications
+    └── Classifications/
+        └── Human_vital_signs_R.csv
+        └── app.py
+        └── classification-constantes-vitales.ipynb
+        └── decision_tree_model.pkl
+        └── requirements.txt
     └── mcp-server/
+        └── node_modules/
+        └── mcp.json
+        └── package-lock.json
+        └── package.json
+        └── server.mjs
 ├── backend/
     └── prisma
     └── src
