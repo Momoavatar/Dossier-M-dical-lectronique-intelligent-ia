@@ -1,0 +1,69 @@
+{
+  "idDossier": 1,
+  "numeroPatient": "EMP123456",
+  "dateDeCreation": "2024-06-15",
+  "dateDerniereVisite": "2025-06-10",
+  "employe": {
+    "numeroPatient": "EMP123456",
+    "prenom": "Awa",
+    "nom": "Diop",
+    "age": 32,
+    "sexe": "FEMME",
+    "statusGrossesse": false,
+    "numeroTel": "+221770000000",
+    "email": "awa.diop@example.com",
+    "domicile": "Dakar Plateau",
+    "poste": "Infirmière",
+    "departement": "Médecine du travail"
+  },
+  "consultations": [
+    {
+      "idConsultation": 101,
+      "plainte": "Fatigue chronique",
+      "symptomes": "Fatigue, maux de tête",
+      "diagnostic": "Anémie",
+      "traitementPrescrit": "Fer en comprimés pendant 3 mois",
+      "observation": "Bonne réponse attendue",
+      "besoin": "Suivi dans 2 semaines",
+      "dateConsultation": "2025-06-01",
+      "estSigne": true,
+      "documents": [
+        {
+          "idDocument": 1,
+          "type": "compte rendu",
+          "cheminFichier": "/documents/consultation101_cr.pdf",
+          "idConsultation": 101
+        }
+      ],
+      "examensParacliniques": [
+        {
+          "idExamenParaclinique": 1,
+          "typeExamen": "Hémogramme",
+          "dateExamen": "2025-05-30",
+          "resultats": "Hémoglobine basse",
+          "laboratoire": "LabBio",
+          "idConsultation": 101
+        }
+      ],
+      "ordonnances": [
+        {
+          "idOrdonnance": 1,
+          "nomMedicament": "Tardyferon",
+          "posologie": "1 comprimé par jour",
+          "dureeTraitement": 90,
+          "datePrescription": "2025-06-01",
+          "idConsultation": 101
+        }
+      ],
+      "orientations": [
+        {
+          "idOrientation": 1,
+          "type": "référence",
+          "destinataire": "Hôpital Principal",
+          "motif": "Suivi spécialisé",
+          "idConsultation": 101
+        }
+      ]
+    }
+  ]
+}
