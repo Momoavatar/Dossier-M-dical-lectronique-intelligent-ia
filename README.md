@@ -79,7 +79,7 @@ Dossier-M-dical-lectronique-intelligent-ia/
 
 Les documentations techniques des différents composants sont disponibles dans leurs répertoires respectifs.
 
-- [Documentation du backend](./backend/README.md)
+- [Documentation du backend](.Backend/README.md)
 ## Auteur
 
 **Mouhamed NGOM**
