@@ -46,9 +46,22 @@ Dossier-M-dical-lectronique-intelligent-ia/
 ├── backend/
     └── prisma
     └── src
+    └── .gitignore
+    └── README.md
+    └── nest-cli.json
+    └── package-lock.json
+    └── package.json
+    └── tsconfig.json
 ├── frontend/
     └── public
     └── src
+    └── .gitignore
+    └── README.md
+    └── index.html
+    └── package-lock.json
+    └── package.json
+    └── tsconfig.json
+    └── vite.config.ts
 ├── README.md
 ```
 
